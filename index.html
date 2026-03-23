@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>apexsinfo HRMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;
+  --surface:#13161e;
+  --surface2:#1a1d28;
+  --surface3:#21253a;
+  --border:#2a2d3e;
+  --border2:#363a52;
+  --accent:#4f6ef7;
+  --accent2:#7c5ef7;
+  --accent3:#f7a74f;
+  --green:#22d3a0;
+  --red:#f75a5a;
+  --yellow:#f7c94f;
+  --text:#e8eaf2;
+  --text2:#9499b8;
+  --text3:#5a5f7a;
+  --sidebar-w:260px;
+  --header-h:64px;
+  --radius:12px;
+  --radius2:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+#root{min-height:100vh}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ─── Auth ─── */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
+.auth-bg{position:absolute;inset:0;pointer-events:none}
+.auth-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.25}
+.auth-orb1{width:500px;height:500px;background:radial-gradient(circle,#4f6ef7,transparent);top:-100px;left:-100px}
+.auth-orb2{width:400px;height:400px;background:radial-gradient(circle,#7c5ef7,transparent);bottom:-80px;right:-80px}
+.auth-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:.3}
+.auth-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:48px 40px;width:100%;max-width:440px;position:relative;z-index:1;box-shadow:0 40px 80px rgba(0,0,0,.4)}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.auth-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.auth-logo-text{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.auth-logo-text span{color:var(--accent)}
+.auth-title{font-size:26px;font-weight:700;margin-bottom:6px;letter-spacing:-.5px}
+.auth-sub{color:var(--text2);font-size:14px;margin-bottom:32px}
+.form-group{margin-bottom:20px}
+.form-label{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px;display:block;letter-spacing:.3px}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius2);padding:12px 16px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:.2s}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,110,247,.15)}
+.form-input::placeholder{color:var(--text3)}
+.auth-tabs{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:var(--radius2);margin-bottom:28px}
+.auth-tab{flex:1;padding:8px;text-align:center;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:.2s;color:var(--text2)}
+.auth-tab.active{background:var(--accent);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:var(--radius2);font-size:14px;font-weight:600;cursor:pointer;transition:.2s;border:none;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;width:100%}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:rgba(247,90,90,.12);color:var(--red);border:1px solid rgba(247,90,90,.2)}
+.btn-success{background:rgba(34,211,160,.12);color:var(--green);border:1px solid rgba(34,211,160,.2)}
+.auth-forgot{text-align:right;margin-bottom:20px}
+.auth-forgot a{color:var(--accent);font-size:13px;cursor:pointer;text-decoration:none}
+.auth-demo{margin-top:20px;padding:14px;background:var(--surface2);border-radius:var(--radius2);font-size:12px;color:var(--text2);line-height:1.6}
+.auth-demo strong{color:var(--text);display:block;margin-bottom:4px}
+
+/* ─── Layout ─── */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;transition:.3s}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo .logo-row{display:flex;align-items:center;gap:10px}
+.sidebar-logo .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sidebar-logo .logo-name{font-size:17px;font-weight:700;letter-spacing:-.4px}
+.sidebar-logo .logo-name span{color:var(--accent)}
+.sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
+.nav-section{padding:0 12px;margin-bottom:4px}
+.nav-section-label{font-size:10px;font-weight:600;letter-spacing:1.5px;color:var(--text3);padding:8px 8px 4px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius2);cursor:pointer;transition:.2s;font-size:13.5px;font-weight:500;color:var(--text2);position:relative}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(79,110,247,.12);color:var(--accent)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--accent);border-radius:0 2px 2px 0}
+.nav-icon{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:600}
+.sidebar-user{padding:16px;border-top:1px solid var(--border)}
+.sidebar-user-row{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px;border-radius:var(--radius2);transition:.2s}
+.sidebar-user-row:hover{background:var(--surface2)}
+.avatar{border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0}
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:16px;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.topbar-breadcrumb{font-size:13px;color:var(--text2)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.icon-btn{width:38px;height:38px;border-radius:var(--radius2);background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:.2s;position:relative;color:var(--text2)}
+.icon-btn:hover{background:var(--surface3);color:var(--text)}
+.notif-dot{position:absolute;top:8px;right:8px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--surface)}
+.content{padding:28px;flex:1}
+
+/* ─── Cards ─── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-sm{padding:16px}
+.card-title{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.card-title span{color:var(--text2);font-weight:400;font-size:12px}
+.grid{display:grid;gap:20px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-auto{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+
+/* ─── Stat Cards ─── */
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent-c,var(--accent))}
+.stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:14px}
+.stat-val{font-size:28px;font-weight:700;letter-spacing:-1px;margin-bottom:4px}
+.stat-label{font-size:12px;color:var(--text2);font-weight:500}
+.stat-change{font-size:12px;margin-top:8px;display:flex;align-items:center;gap:4px}
+.stat-change.up{color:var(--green)}
+.stat-change.down{color:var(--red)}
+
+/* ─── Table ─── */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead{background:var(--surface2)}
+th{padding:11px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+.td-main{color:var(--text);font-weight:500}
+
+/* ─── Badges ─── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px}
+.badge-green{background:rgba(34,211,160,.1);color:var(--green)}
+.badge-red{background:rgba(247,90,90,.1);color:var(--red)}
+.badge-yellow{background:rgba(247,201,79,.1);color:var(--yellow)}
+.badge-blue{background:rgba(79,110,247,.1);color:var(--accent)}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* ─── Progress ─── */
+.progress-bar{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .5s}
+
+/* ─── Clock ─── */
+.clock-display{font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);background:var(--surface2);padding:6px 12px;border-radius:var(--radius2);border:1px solid var(--border)}
+
+/* ─── Attendance Hero ─── */
+.att-hero{background:linear-gradient(135deg,rgba(79,110,247,.08),rgba(124,94,247,.06));border:1px solid rgba(79,110,247,.2);border-radius:var(--radius);padding:28px;position:relative;overflow:hidden}
+.att-hero::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(79,110,247,.08),transparent);border-radius:50%}
+.att-time{font-family:'DM Mono',monospace;font-size:42px;font-weight:500;letter-spacing:-1px;line-height:1}
+.att-date{font-size:14px;color:var(--text2);margin-top:4px}
+.check-btns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.check-in-btn{background:linear-gradient(135deg,var(--green),#18c994);color:#fff;border:none;padding:12px 24px;border-radius:var(--radius2);font-size:14px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit;display:flex;align-items:center;gap:8px}
+.check-in-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(34,211,160,.25)}
+.check-in-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.check-out-btn{background:linear-gradient(135deg,var(--accent3),#f59a35);color:#fff;border:none;padding:12px 24px;border-radius:var(--radius2);font-size:14px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit;display:flex;align-items:center;gap:8px}
+.check-out-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(247,167,79,.25)}
+.check-out-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.working-timer{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--green)}
+
+/* ─── Avatar ─── */
+.avatar-lg{width:64px;height:64px;font-size:22px}
+.avatar-md{width:40px;height:40px;font-size:14px}
+.avatar-sm{width:32px;height:32px;font-size:11px}
+.avatar-xl{width:88px;height:88px;font-size:28px}
+
+/* ─── Form ─── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{margin-bottom:16px}
+.form-select{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius2);padding:11px 14px;color:var(--text);font-size:13.5px;font-family:inherit;outline:none;cursor:pointer}
+.form-select:focus{border-color:var(--accent)}
+.form-select option{background:var(--surface2)}
+.form-textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius2);padding:11px 14px;color:var(--text);font-size:13.5px;font-family:inherit;outline:none;resize:vertical;min-height:90px}
+.form-textarea:focus{border-color:var(--accent)}
+
+/* ─── Modal ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+.modal-lg{max-width:700px}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:4px;letter-spacing:-.3px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ─── Notification panel ─── */
+.notif-panel{position:absolute;top:calc(100% + 8px);right:0;width:340px;background:var(--surface);border:1px solid var(--border2);border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.3);z-index:100;overflow:hidden}
+.notif-header{padding:14px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.notif-item{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:12px;cursor:pointer;transition:.2s}
+.notif-item:hover{background:var(--surface2)}
+.notif-item.unread{background:rgba(79,110,247,.04)}
+.notif-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.notif-text{font-size:13px;line-height:1.4}
+.notif-time{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* ─── Profile ─── */
+.profile-hero{background:linear-gradient(135deg,var(--surface2),var(--surface3));border:1px solid var(--border);border-radius:var(--radius);padding:28px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden}
+.profile-hero::before{content:'';position:absolute;right:-20px;top:-20px;width:160px;height:160px;background:radial-gradient(circle,rgba(79,110,247,.08),transparent);border-radius:50%}
+.upload-btn{position:absolute;bottom:0;right:0;background:var(--accent);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ─── Leave ─── */
+.leave-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.leave-type-card{padding:16px;border-radius:var(--radius2);border:1px solid var(--border);cursor:pointer;transition:.2s;text-align:center}
+.leave-type-card:hover{border-color:var(--border2);background:var(--surface2)}
+.leave-type-card.selected{border-color:var(--accent);background:rgba(79,110,247,.08)}
+.leave-count{font-size:24px;font-weight:700;letter-spacing:-1px}
+.leave-label{font-size:12px;color:var(--text2);margin-top:3px}
+
+/* ─── Map placeholder ─── */
+.map-placeholder{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius2);height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text3);font-size:13px;position:relative;overflow:hidden}
+.map-grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:20px 20px;opacity:.5}
+.map-dot{width:14px;height:14px;background:var(--accent);border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 12px var(--accent);z-index:1}
+.map-text{z-index:1}
+
+/* ─── Tabs ─── */
+.tabs{display:flex;gap:2px;background:var(--surface2);padding:4px;border-radius:var(--radius2);margin-bottom:20px;width:fit-content}
+.tab{padding:7px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:.2s;color:var(--text2);white-space:nowrap}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* ─── Chart wrapper ─── */
+.chart-wrap{position:relative;height:200px}
+
+/* ─── Scrollable table container ─── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:16px;font-weight:700;letter-spacing:-.3px}
+
+/* ─── Timeline ─── */
+.timeline{display:flex;flex-direction:column;gap:12px}
+.timeline-item{display:flex;gap:14px;align-items:flex-start}
+.timeline-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;position:relative}
+.timeline-dot::after{content:'';position:absolute;left:50%;top:10px;transform:translateX(-50%);width:1px;height:calc(100% + 12px);background:var(--border)}
+.timeline-item:last-child .timeline-dot::after{display:none}
+
+/* ─── Alert ─── */
+.alert{padding:12px 16px;border-radius:var(--radius2);font-size:13px;display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.alert-info{background:rgba(79,110,247,.08);border:1px solid rgba(79,110,247,.2);color:var(--accent)}
+.alert-success{background:rgba(34,211,160,.08);border:1px solid rgba(34,211,160,.2);color:var(--green)}
+.alert-warning{background:rgba(247,201,79,.08);border:1px solid rgba(247,201,79,.2);color:var(--yellow)}
+.alert-error{background:rgba(247,90,90,.08);border:1px solid rgba(247,90,90,.2);color:var(--red)}
+
+/* ─── Responsive ─── */
+@media(max-width:1200px){.grid-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .grid-3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .content{padding:16px}
+}
+
+/* ─── Anim ─── */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .25s ease forwards}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.pulse{animation:pulse 2s infinite}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const {useState,useEffect,useRef,useCallback}=React;
+
+// ─── MOCK DATA ───────────────────────────────────────────────────────────────
+const USERS=[
+  {id:'ADM001',name:'Deepak Bisht',email:'admin@apexsinfo.com',password:'admin123',role:'admin',dept:'Management',position:'HR Director',avatar:'SM',phone:'+91 98765 43210',join:'2020-01-15',location:'New Delhi HQ'},
+  {id:'EMP001',name:'Lakhan Gupta',email:'lakhan@apexsinfo.com',password:'emp123',role:'employee',dept:'Engineering',position:'Digit Markting',avatar:'AS',phone:'+91 99588 33829',join:'2026-03-10',location:'New Delhi HQ'},
+  {id:'EMP002',name:'Priya Patel',email:'priya@apexsinfo.com',password:'emp123',role:'employee',dept:'Design',position:'UI/UX Designer',avatar:'PP',phone:'+91 97654 32198',join:'2021-06-22',location:'Mumbai Office'},
+  {id:'EMP003',name:'Rahul Verma',email:'rahul@apexsinfo.com',password:'emp123',role:'employee',dept:'Marketing',position:'Marketing Lead',avatar:'RV',phone:'+91 96543 21987',join:'2022-01-05',location:'Bangalore Office'},
+  {id:'EMP004',name:'Ananya Singh',email:'ananya@apexsinfo.com',password:'emp123',role:'employee',dept:'Engineering',position:'Backend Developer',avatar:'AN',phone:'+91 95432 10876',join:'2022-04-18',location:'New Delhi HQ'},
+  {id:'EMP005',name:'Vikram KOLI',email:'vikram@apexsinfo.com',password:'emp123',role:'employee',dept:'Finance',position:'Financial Analyst',avatar:'VN',phone:'+91 94321 09765',join:'2021-11-30',location:'USA Office'},
+];
+
+const ATTENDANCE_DATA=[
+  {empId:'EMP001',date:'2026-03-22',checkIn:'09:05',checkOut:'18:32',status:'present',hours:9.45,lat:28.6139,lng:77.2090},
+  {empId:'EMP001',date:'2026-03-21',checkIn:'09:12',checkOut:'18:15',status:'present',hours:9.05,lat:28.6139,lng:77.2090},
+  {empId:'EMP001',date:'2026-03-20',checkIn:'09:30',checkOut:'18:00',status:'late',hours:8.5,lat:28.6139,lng:77.2090},
+  {empId:'EMP001',date:'2026-03-19',checkIn:null,checkOut:null,status:'absent',hours:0,lat:null,lng:null},
+  {empId:'EMP001',date:'2026-03-18',checkIn:'08:55',checkOut:'18:00',status:'present',hours:9.08,lat:28.6139,lng:77.2090},
+  {empId:'EMP001',date:'2026-03-17',checkIn:'09:00',checkOut:'17:30',status:'present',hours:8.5,lat:28.6139,lng:77.2090},
+  {empId:'EMP001',date:'2026-03-16',checkIn:null,checkOut:null,status:'weekend',hours:0},
+  {empId:'EMP001',date:'2026-03-15',checkIn:null,checkOut:null,status:'weekend',hours:0},
+  {empId:'EMP002',date:'2026-03-22',checkIn:'09:20',checkOut:'18:10',status:'present',hours:8.83,lat:19.0760,lng:72.8777},
+  {empId:'EMP003',date:'2026-03-22',checkIn:null,checkOut:null,status:'on-leave',hours:0},
+  {empId:'EMP004',date:'2026-03-22',checkIn:'09:00',checkOut:null,status:'present',hours:null,lat:28.6139,lng:77.2090},
+  {empId:'EMP005',date:'2026-03-22',checkIn:'10:05',checkOut:'18:00',status:'late',hours:7.92,lat:19.0760,lng:72.8777},
+];
+
+const LEAVES=[
+  {id:'L001',empId:'EMP001',empName:'Lakhan Gupta',type:'Casual',from:'2026-03-25',to:'2026-03-26',days:2,reason:'Family function',status:'pending',applied:'2026-03-22'},
+  {id:'L002',empId:'EMP002',empName:'Priya Patel',type:'Sick',from:'2026-03-19',to:'2026-03-19',days:1,reason:'Medical appointment',status:'approved',applied:'2026-03-18'},
+  {id:'L003',empId:'EMP003',empName:'Rahul Verma',type:'Paid',from:'2026-03-22',to:'2026-03-22',days:1,reason:'Personal work',status:'approved',applied:'2026-03-20'},
+  {id:'L004',empId:'EMP004',empName:'Ananya Singh',type:'Sick',from:'2026-03-28',to:'2026-03-29',days:2,reason:'Not feeling well',status:'pending',applied:'2026-03-22'},
+  {id:'L005',empId:'EMP005',empName:'Vikram Koli',type:'Casual',from:'2026-04-01',to:'2026-04-02',days:2,reason:'Travel',status:'rejected',applied:'2026-03-21'},
+  {id:'L006',empId:'EMP006',empName:'Vikash',type:'Casual',from:'2026-04-01',to:'2026-04-02',days:2,reason:'Travel',status:'rejected',applied:'2026-03-21'},
+];
+
+const ANNOUNCEMENTS=[
+  {id:'A1',title:'Office Closed - Holi',body:'The office will remain closed on March 25 for Holi celebrations. Enjoy the festival!',date:'2026-03-20',from:'HR Department',priority:'high'},
+  {id:'A2',title:'Q1 Performance Review',body:'Q1 performance reviews are scheduled for April 1-5. Please complete your self-assessment by March 30.',date:'2026-03-18',from:'Management',priority:'medium'},
+  {id:'A3',title:'New Health Insurance Policy',body:'Updated health insurance benefits are now active. Review the new policy on the HR portal.',date:'2026-03-15',from:'HR Department',priority:'low'},
+];
+
+const COLORS={Engineering:'#4f6ef7',Design:'#7c5ef7',Marketing:'#f7a74f',Finance:'#22d3a0',Management:'#f75a5a'};
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function useLocalStorage(key,init){
+  const [v,sv]=useState(()=>{try{const s=localStorage.getItem(key);return s?JSON.parse(s):init}catch{return init}});
+  useEffect(()=>{localStorage.setItem(key,JSON.stringify(v))},[key,v]);
+  return[v,sv];
+}
+function Avatar({name,size='md',color}){
+  const initials=name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  const colors=['#4f6ef7','#7c5ef7','#f7a74f','#22d3a0','#f75a5a'];
+  const idx=name.charCodeAt(0)%colors.length;
+  return React.createElement('div',{className:`avatar avatar-${size}`,style:{background:color||`linear-gradient(135deg,${colors[idx]},${colors[(idx+1)%colors.length]})`}},initials);
+}
+function Badge({status}){
+  const map={present:['badge-green','●'],absent:['badge-red','●'],late:['badge-yellow','●'],'on-leave':['badge-blue','●'],weekend:['badge-gray','●'],approved:['badge-green','✓'],pending:['badge-yellow','⏳'],rejected:['badge-red','✗'],active:['badge-green','●'],inactive:['badge-gray','●']};
+  const[cls,icon]=map[status]||['badge-gray','●'];
+  return React.createElement('span',{className:`badge ${cls}`},icon,' ',status.charAt(0).toUpperCase()+status.slice(1));
+}
+function Modal({title,sub,onClose,children,lg}){
+  return React.createElement('div',{className:'modal-overlay',onClick:e=>e.target===e.currentTarget&&onClose()},
+    React.createElement('div',{className:`modal${lg?' modal-lg':''} fade-in`},
+      React.createElement('div',{style:{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:'4px'}},
+        React.createElement('div',null,React.createElement('div',{className:'modal-title'},title),sub&&React.createElement('div',{className:'modal-sub'},sub)),
+        React.createElement('button',{onClick:onClose,className:'btn btn-ghost btn-sm',style:{padding:'4px 8px',marginTop:'-2px'}},'✕')
+      ),
+      children
+    )
+  );
+}
+
+// ─── LIVE CLOCK ──────────────────────────────────────────────────────────────
+function Clock(){
+  const[t,st]=useState(new Date());
+  useEffect(()=>{const id=setInterval(()=>st(new Date()),1000);return()=>clearInterval(id)},[]);
+  return React.createElement('div',{className:'clock-display'},t.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+}
+
+// ─── AUTH ────────────────────────────────────────────────────────────────────
+function AuthPage({onLogin}){
+  const[tab,setTab]=useState('employee');
+  const[id,setId]=useState('');
+  const[pass,setPass]=useState('');
+  const[err,setErr]=useState('');
+  const[forgot,setForgot]=useState(false);
+  const[forgotEmail,setForgotEmail]=useState('');
+  const[forgotSent,setForgotSent]=useState(false);
+
+  function login(e){
+    if(e&&e.preventDefault)e.preventDefault();
+    const trimId=id.trim();
+    const trimPass=pass.trim();
+    if(!trimId||!trimPass){setErr('Please enter your ID/email and password.');return;}
+    const user=USERS.find(u=>(u.id===trimId||u.email===trimId)&&u.password===trimPass);
+    if(!user){setErr('Invalid credentials. Check demo logins below.');return;}
+    if(tab==='admin'&&user.role!=='admin'){setErr('This account does not have admin access.');return;}
+    onLogin(user);
+  }
+
+  if(forgot)return React.createElement('div',{className:'auth-wrap'},
+    React.createElement('div',{className:'auth-bg'},React.createElement('div',{className:'auth-grid'}),React.createElement('div',{className:'auth-orb auth-orb1'}),React.createElement('div',{className:'auth-orb auth-orb2'})),
+    React.createElement('div',{className:'auth-card fade-in'},
+      React.createElement('div',{className:'auth-logo'},React.createElement('div',{className:'auth-logo-icon'},'👥'),React.createElement('div',{className:'auth-logo-text'},'Apexs',React.createElement('span',null,'info'))),
+      React.createElement('div',{className:'auth-title'},'Reset Password'),
+      React.createElement('div',{className:'auth-sub'},'Enter your email to receive reset instructions'),
+      forgotSent?React.createElement('div',{className:'alert alert-success'},'✓ Reset link sent to ',forgotEmail):
+      React.createElement('div',null,
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Email Address'),React.createElement('input',{className:'form-input',value:forgotEmail,onChange:e=>setForgotEmail(e.target.value),placeholder:'you@company.com',type:'email'})),
+        React.createElement('button',{className:'btn btn-primary',onClick:()=>setForgotSent(true)},'Send Reset Link')
+      ),
+      React.createElement('button',{className:'btn btn-ghost btn-sm',style:{marginTop:'14px',width:'100%'},onClick:()=>{setForgot(false);setForgotSent(false)}},'← Back to Login')
+    )
+  );
+
+  return React.createElement('div',{className:'auth-wrap'},
+    React.createElement('div',{className:'auth-bg'},React.createElement('div',{className:'auth-grid'}),React.createElement('div',{className:'auth-orb auth-orb1'}),React.createElement('div',{className:'auth-orb auth-orb2'})),
+    React.createElement('div',{className:'auth-card fade-in'},
+      React.createElement('div',{className:'auth-logo'},React.createElement('div',{className:'auth-logo-icon'},'👥'),React.createElement('div',{className:'auth-logo-text'},'Apexs',React.createElement('span',null,'Info'))),
+      React.createElement('div',{className:'auth-title'},'Welcome back'),
+      React.createElement('div',{className:'auth-sub'},'Sign in to your HRMS workspace'),
+      React.createElement('div',{className:'auth-tabs'},
+        React.createElement('div',{className:`auth-tab${tab==='employee'?' active':''}`,onClick:()=>setTab('employee')},'👤 Employee Login'),
+        React.createElement('div',{className:`auth-tab${tab==='admin'?' active':''}`,onClick:()=>setTab('admin')},'🔐 Admin Login')
+      ),
+      React.createElement('form',{onSubmit:login},
+        React.createElement('div',{className:'form-group'},
+          React.createElement('label',{className:'form-label'},tab==='admin'?'Admin ID / Email':'Employee ID / Email'),
+          React.createElement('input',{className:'form-input',value:id,onChange:e=>{setId(e.target.value);setErr('')},onKeyDown:e=>e.key==='Enter'&&login(e),placeholder:tab==='admin'?'ADM001 or admin@apexsinfo.com':'EMP001 or lakhan@apexsinfo.com'})
+        ),
+        React.createElement('div',{className:'form-group'},
+          React.createElement('label',{className:'form-label'},'Password'),
+          React.createElement('input',{className:'form-input',type:'password',value:pass,onChange:e=>{setPass(e.target.value);setErr('')},onKeyDown:e=>e.key==='Enter'&&login(e),placeholder:'Enter your password'})
+        ),
+        err&&React.createElement('div',{className:'alert alert-error',style:{marginBottom:'12px'}},'⚠ ',err),
+        React.createElement('div',{className:'auth-forgot'},React.createElement('a',{onClick:()=>setForgot(true)},'Forgot password?')),
+        React.createElement('button',{className:'btn btn-primary',type:'button',onClick:login},'🔑 Sign In')
+      ),
+
+      // React.createElement('div',{className:'auth-demo'},
+      //   React.createElement('strong',null,'Demo Credentials'),
+      //   '👑 Admin: ADM001 / admin123',React.createElement('br',null),
+      //   '👤 Employee: EMP001 / emp123'
+      // )
+    )
+  );
+}
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────────────────
+function Sidebar({active,setActive,user,onLogout}){
+  const adminNav=[
+    {section:'Main',items:[{id:'dashboard',icon:'📊',label:'Dashboard'},{id:'employees',icon:'👥',label:'Employees'},{id:'attendance',icon:'📅',label:'Attendance'},{id:'leaves',icon:'🌿',label:'Leave Requests',badge:2}]},
+    {section:'Reports',items:[{id:'reports',icon:'📈',label:'Reports & Analytics'},{id:'announcements',icon:'📢',label:'Announcements'}]},
+    {section:'Settings',items:[{id:'profile',icon:'👤',label:'My Profile'},{id:'settings',icon:'⚙️',label:'Settings'}]},
+  ];
+  const empNav=[
+    {section:'Main',items:[{id:'dashboard',icon:'📊',label:'Dashboard'},{id:'attendance',icon:'📅',label:'My Attendance'},{id:'leaves',icon:'🌿',label:'Apply Leave'}]},
+    {section:'My Info',items:[{id:'profile',icon:'👤',label:'My Profile'},{id:'announcements',icon:'📢',label:'Announcements'}]},
+  ];
+  const nav=user.role==='admin'?adminNav:empNav;
+  return React.createElement('div',{className:'sidebar'},
+    React.createElement('div',{className:'sidebar-logo'},React.createElement('div',{className:'logo-row'},React.createElement('div',{className:'logo-icon'},'👥'),React.createElement('div',{className:'logo-name'},'Apexs',React.createElement('span',null,'info')))),
+    React.createElement('nav',{className:'sidebar-nav'},
+      nav.map(({section,items})=>React.createElement('div',{className:'nav-section',key:section},
+        React.createElement('div',{className:'nav-section-label'},section),
+        items.map(item=>React.createElement('div',{key:item.id,className:`nav-item${active===item.id?' active':''}`,onClick:()=>setActive(item.id)},
+          React.createElement('span',{className:'nav-icon'},item.icon),item.label,
+          item.badge&&React.createElement('span',{className:'nav-badge'},item.badge)
+        ))
+      ))
+    ),
+    React.createElement('div',{className:'sidebar-user'},
+      React.createElement('div',{className:'sidebar-user-row',onClick:()=>setActive('profile')},
+        React.createElement(Avatar,{name:user.name,size:'sm'}),
+        React.createElement('div',{style:{flex:1,overflow:'hidden'}},
+          React.createElement('div',{style:{fontSize:'13px',fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},user.name),
+          React.createElement('div',{style:{fontSize:'11px',color:'var(--text3)'}},user.id)
+        ),
+        React.createElement('button',{onClick:e=>{e.stopPropagation();onLogout()},style:{background:'none',border:'none',cursor:'pointer',color:'var(--text3)',fontSize:'14px'}},'⏻')
+      )
+    )
+  );
+}
+
+// ─── TOPBAR ───────────────────────────────────────────────────────────────────
+function Topbar({title,user}){
+  const[notifOpen,setNotifOpen]=useState(false);
+  const ref=useRef();
+  useEffect(()=>{
+    const fn=e=>{if(ref.current&&!ref.current.contains(e.target))setNotifOpen(false)};
+    document.addEventListener('mousedown',fn);return()=>document.removeEventListener('mousedown',fn);
+  },[]);
+  const notifs=[
+    {icon:'🌿',bg:'rgba(34,211,160,.12)',text:'Leave request from Ananya Singh approved',time:'5 min ago',unread:true},
+    {icon:'📅',bg:'rgba(247,167,79,.12)',text:'Reminder: Team meeting at 3:00 PM today',time:'1 hr ago',unread:true},
+    {icon:'📢',bg:'rgba(79,110,247,.12)',text:'New announcement: Q1 Performance Reviews',time:'2 hrs ago',unread:false},
+    {icon:'👤',bg:'rgba(124,94,247,.12)',text:'Vikram Nair checked in at 10:05 AM',time:'3 hrs ago',unread:false},
+  ];
+  return React.createElement('div',{className:'topbar'},
+    React.createElement('div',null,
+      React.createElement('div',{className:'topbar-title'},title),
+      React.createElement('div',{className:'topbar-breadcrumb'},'Apexsinfo › ',title)
+    ),
+    React.createElement('div',{className:'topbar-right'},
+      React.createElement(Clock,null),
+      React.createElement('div',{style:{position:'relative'},ref},
+        React.createElement('div',{className:'icon-btn',onClick:()=>setNotifOpen(!notifOpen)},'🔔',React.createElement('div',{className:'notif-dot'})),
+        notifOpen&&React.createElement('div',{className:'notif-panel'},
+          React.createElement('div',{className:'notif-header'},'Notifications',React.createElement('span',{style:{color:'var(--accent)',cursor:'pointer',fontSize:'12px'}},'Mark all read')),
+          notifs.map((n,i)=>React.createElement('div',{key:i,className:`notif-item${n.unread?' unread':''}`},
+            React.createElement('div',{className:'notif-icon',style:{background:n.bg}},n.icon),
+            React.createElement('div',null,React.createElement('div',{className:'notif-text'},n.text),React.createElement('div',{className:'notif-time'},n.time))
+          ))
+        )
+      ),
+      React.createElement(Avatar,{name:user.name,size:'sm'})
+    )
+  );
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+function AdminDashboard({user}){
+  const chartRef=useRef();
+  const pieRef=useRef();
+  useEffect(()=>{
+    const ctx=chartRef.current?.getContext('2d');
+    if(!ctx)return;
+    const c=new Chart(ctx,{type:'bar',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Present',data:[42,45,41,44,40,0,0],backgroundColor:'rgba(79,110,247,.7)',borderRadius:6},{label:'Absent',data:[3,1,4,1,5,0,0],backgroundColor:'rgba(247,90,90,.5)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#9499b8',font:{size:11}}}},scales:{x:{ticks:{color:'#5a5f7a'},grid:{color:'rgba(42,45,62,.5)'}},y:{ticks:{color:'#5a5f7a'},grid:{color:'rgba(42,45,62,.5)'}}}}});
+    const ctx2=pieRef.current?.getContext('2d');
+    if(!ctx2)return;
+    const c2=new Chart(ctx2,{type:'doughnut',data:{labels:['Engineering','Design','Marketing','Finance','Management'],datasets:[{data:[18,8,10,6,3],backgroundColor:['#4f6ef7','#7c5ef7','#f7a74f','#22d3a0','#f75a5a'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{position:'right',labels:{color:'#9499b8',font:{size:11},padding:12}}}}});
+    return()=>{c.destroy();c2.destroy()};
+  },[]);
+
+  const stats=[
+    {label:'Total Employees',val:'45',change:'+3 this month',up:true,icon:'👥',color:'var(--accent)'},
+    {label:'Present Today',val:'38',change:'84% attendance',up:true,icon:'✅',color:'var(--green)'},
+    {label:'On Leave',val:'4',change:'3 approved, 1 pending',up:false,icon:'🌿',color:'var(--yellow)'},
+    {label:'Late Arrivals',val:'3',change:'-1 from yesterday',up:true,icon:'⏰',color:'var(--accent3)'},
+  ];
+
+  return React.createElement('div',{className:'fade-in'},
+    React.createElement('div',{className:'grid grid-4',style:{marginBottom:'20px'}},
+      stats.map((s,i)=>React.createElement('div',{key:i,className:'stat-card',style:{['--accent-c']:s.color}},
+        React.createElement('div',{className:'stat-icon',style:{background:`${s.color}18`}},s.icon),
+        React.createElement('div',{className:'stat-val'},s.val),
+        React.createElement('div',{className:'stat-label'},s.label),
+        React.createElement('div',{className:`stat-change ${s.up?'up':'down'}`},s.up?'↑':'↓',' ',s.change)
+      ))
+    ),
+    React.createElement('div',{className:'grid grid-2',style:{marginBottom:'20px'}},
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'Weekly Attendance',React.createElement('span',null,'Mar 16 - Mar 22')),
+        React.createElement('div',{className:'chart-wrap'},React.createElement('canvas',{ref:chartRef}))
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'Department Distribution'),
+        React.createElement('div',{className:'chart-wrap'},React.createElement('canvas',{ref:pieRef}))
+      )
+    ),
+    React.createElement('div',{className:'grid grid-2'},
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},"Today's Attendance",React.createElement('span',null,'March 22, 2026')),
+        React.createElement('div',{className:'table-wrap'},
+          React.createElement('table',null,
+            React.createElement('thead',null,React.createElement('tr',null,React.createElement('th',null,'Employee'),React.createElement('th',null,'Check In'),React.createElement('th',null,'Check Out'),React.createElement('th',null,'Status'))),
+            React.createElement('tbody',null,
+              USERS.filter(u=>u.role!=='admin').map(u=>{
+                const att=ATTENDANCE_DATA.find(a=>a.empId===u.id&&a.date==='2026-03-22');
+                return React.createElement('tr',{key:u.id},
+                  React.createElement('td',null,React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'10px'}},React.createElement(Avatar,{name:u.name,size:'sm'}),React.createElement('div',null,React.createElement('div',{className:'td-main',style:{fontSize:'13px'}},u.name),React.createElement('div',{style:{fontSize:'11px',color:'var(--text3)'}},u.dept)))),
+                  React.createElement('td',null,att?.checkIn||'—'),
+                  React.createElement('td',null,att?.checkOut||'—'),
+                  React.createElement('td',null,React.createElement(Badge,{status:att?.status||'absent'}))
+                );
+              })
+            )
+          )
+        )
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'Leave Requests',React.createElement('span',null,'Pending approval')),
+        LEAVES.filter(l=>l.status==='pending').length===0?
+          React.createElement('div',{style:{color:'var(--text3)',fontSize:'13px',textAlign:'center',padding:'20px'}},'No pending requests'):
+        LEAVES.filter(l=>l.status==='pending').map(l=>
+          React.createElement('div',{key:l.id,style:{padding:'12px',borderRadius:'8px',background:'var(--surface2)',marginBottom:'10px',display:'flex',alignItems:'center',gap:'12px'}},
+            React.createElement(Avatar,{name:l.empName,size:'sm'}),
+            React.createElement('div',{style:{flex:1}},
+              React.createElement('div',{style:{fontWeight:600,fontSize:'13px'}},l.empName),
+              React.createElement('div',{style:{fontSize:'12px',color:'var(--text2)'}},l.type,' Leave · ',l.from,' → ',l.to,' (',l.days,' day',l.days>1?'s':'',')')
+            ),
+            React.createElement(Badge,{status:l.status})
+          )
+        ),
+        React.createElement('div',{style:{marginTop:'12px'}},
+          React.createElement('div',{className:'card-title'},'Announcements'),
+          ANNOUNCEMENTS.slice(0,2).map(a=>React.createElement('div',{key:a.id,style:{padding:'10px 12px',borderRadius:'8px',background:'var(--surface2)',marginBottom:'8px'}},
+            React.createElement('div',{style:{fontSize:'13px',fontWeight:600}},a.title),
+            React.createElement('div',{style:{fontSize:'12px',color:'var(--text2)',marginTop:'2px'}},a.body.slice(0,80)+'...')
+          ))
+        )
+      )
+    )
+  );
+}
+
+// ─── EMPLOYEE DASHBOARD ───────────────────────────────────────────────────────
+function EmpDashboard({user}){
+  const today=new Date().toISOString().split('T')[0];
+  const[att,setAtt]=useState(()=>ATTENDANCE_DATA.find(a=>a.empId===user.id&&a.date===today)||{empId:user.id,date:today,checkIn:null,checkOut:null,status:'not-checked',hours:0});
+  const[elapsed,setElapsed]=useState(0);
+  const chartRef=useRef();
+
+  useEffect(()=>{
+    if(!att.checkIn||att.checkOut)return;
+    const[h,m]=att.checkIn.split(':').map(Number);
+    const start=new Date();start.setHours(h,m,0,0);
+    const id=setInterval(()=>setElapsed(Math.floor((Date.now()-start)/1000)),1000);
+    return()=>clearInterval(id);
+  },[att]);
+
+  useEffect(()=>{
+    const ctx=chartRef.current?.getContext('2d');
+    if(!ctx)return;
+    const c=new Chart(ctx,{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri'],datasets:[{label:'Hours',data:[9.45,9.05,8.5,0,9.08],fill:true,backgroundColor:'rgba(79,110,247,.08)',borderColor:'#4f6ef7',borderWidth:2,tension:.4,pointBackgroundColor:'#4f6ef7',pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a5f7a'},grid:{color:'rgba(42,45,62,.5)'}},y:{ticks:{color:'#5a5f7a'},grid:{color:'rgba(42,45,62,.5)'},min:0,max:12}}}});
+    return()=>c.destroy();
+  },[]);
+
+  function checkIn(){
+    const now=new Date();
+    const time=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    setAtt(a=>({...a,checkIn:time,status:'present'}));
+  }
+  function checkOut(){
+    const now=new Date();
+    const time=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    setAtt(a=>({...a,checkOut:time}));
+  }
+
+  const fmtElapsed=s=>{const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`};
+
+  const leaveBalance=[{type:'Casual',used:2,total:12,color:'var(--accent)'},{type:'Sick',used:1,total:10,color:'var(--green)'},{type:'Paid',used:5,total:20,color:'var(--accent2)'}];
+  const recentAtt=ATTENDANCE_DATA.filter(a=>a.empId===user.id).slice(0,5);
+
+  return React.createElement('div',{className:'fade-in'},
+    React.createElement('div',{style:{marginBottom:'20px'}},
+      React.createElement('div',{style:{fontSize:'20px',fontWeight:700,marginBottom:'4px',letterSpacing:'-.4px'}},'Good morning, ',user.name.split(' ')[0],' 👋'),
+      React.createElement('div',{style:{color:'var(--text2)',fontSize:'13px'}},'Today is ',new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}))
+    ),
+    React.createElement('div',{className:'att-hero',style:{marginBottom:'20px'}},
+      React.createElement('div',{style:{display:'flex',alignItems:'flex-start',justifyContent:'space-between',flexWrap:'wrap',gap:'16px'}},
+        React.createElement('div',null,
+          React.createElement('div',{style:{fontSize:'13px',color:'var(--text2)',marginBottom:'8px',fontWeight:500}},'📅 Today\'s Attendance'),
+          att.checkIn?
+            React.createElement('div',null,
+              React.createElement('div',{style:{display:'flex',gap:'24px',marginBottom:'12px'}},
+                React.createElement('div',null,React.createElement('div',{style:{fontSize:'11px',color:'var(--text3)',marginBottom:'2px'}},'CHECK IN'),React.createElement('div',{style:{fontSize:'18px',fontWeight:700,fontFamily:'DM Mono'}},att.checkIn)),
+                att.checkOut?React.createElement('div',null,React.createElement('div',{style:{fontSize:'11px',color:'var(--text3)',marginBottom:'2px'}},'CHECK OUT'),React.createElement('div',{style:{fontSize:'18px',fontWeight:700,fontFamily:'DM Mono'}},att.checkOut)):null,
+                React.createElement('div',null,React.createElement('div',{style:{fontSize:'11px',color:'var(--text3)',marginBottom:'2px'}},'WORKING TIME'),React.createElement('div',{className:'working-timer'},att.checkOut?`${att.hours||fmtElapsed(elapsed)}h`:fmtElapsed(elapsed)))
+              ),
+              React.createElement('div',{className:'check-btns'},
+                React.createElement('button',{className:'check-in-btn',disabled:true},'✓ Checked In'),
+                React.createElement('button',{className:'check-out-btn',disabled:!!att.checkOut,onClick:checkOut},att.checkOut?'✓ Checked Out':'🚪 Check Out')
+              )
+            ):
+            React.createElement('div',null,
+              React.createElement('div',{style:{color:'var(--text3)',fontSize:'13px',marginBottom:'14px'}},"You haven't checked in yet today"),
+              React.createElement('div',{className:'check-btns'},React.createElement('button',{className:'check-in-btn',onClick:checkIn},'📍 Check In Now'))
+            )
+        ),
+        React.createElement('div',{style:{textAlign:'right'}},
+          React.createElement(Badge,{status:att.checkIn?'present':'absent'})
+        )
+      )
+    ),
+    React.createElement('div',{className:'grid grid-3',style:{marginBottom:'20px'}},
+      leaveBalance.map(lb=>React.createElement('div',{key:lb.type,className:'card'},
+        React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'10px'}},
+          React.createElement('div',{style:{fontSize:'13px',fontWeight:600}},lb.type,' Leave'),
+          React.createElement('div',{style:{fontSize:'20px',fontWeight:700,color:lb.color}},lb.total-lb.used)
+        ),
+        React.createElement('div',{style:{fontSize:'12px',color:'var(--text2)',marginBottom:'8px'}},lb.used,' used of ',lb.total,' days'),
+        React.createElement('div',{className:'progress-bar'},React.createElement('div',{className:'progress-fill',style:{width:`${(lb.used/lb.total)*100}%`,background:lb.color}}))
+      ))
+    ),
+    React.createElement('div',{className:'grid grid-2'},
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'This Week\'s Hours'),
+        React.createElement('div',{className:'chart-wrap'},React.createElement('canvas',{ref:chartRef}))
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'Recent Attendance'),
+        recentAtt.map((a,i)=>React.createElement('div',{key:i,style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--border)',lastChild:{borderBottom:'none'}}},
+          React.createElement('div',null,
+            React.createElement('div',{style:{fontSize:'13px',fontWeight:500}},new Date(a.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})),
+            React.createElement('div',{style:{fontSize:'12px',color:'var(--text2)'}},a.checkIn?`${a.checkIn} - ${a.checkOut||'Active'}`:'—')
+          ),
+          React.createElement(Badge,{status:a.status})
+        ))
+      )
+    )
+  );
+}
+
+// ─── ATTENDANCE MODULE ─────────────────────────────────────────────────────────
+function AttendancePage({user}){
+  const[tab,setTab]=useState('history');
+  const isAdmin=user.role==='admin';
+  const data=isAdmin?ATTENDANCE_DATA:ATTENDANCE_DATA.filter(a=>a.empId===user.id);
+
+  return React.createElement('div',{className:'fade-in'},
+    React.createElement('div',{className:'tabs'},
+      React.createElement('div',{className:`tab${tab==='history'?' active':''}`,onClick:()=>setTab('history')},'📋 History'),
+      isAdmin&&React.createElement('div',{className:`tab${tab==='all'?' active':''}`,onClick:()=>setTab('all')},'👥 All Employees'),
+      React.createElement('div',{className:`tab${tab==='map'?' active':''}`,onClick:()=>setTab('map')},'📍 GPS View'),
+      React.createElement('div',{className:`tab${tab==='report'?' active':''}`,onClick:()=>setTab('report')},'📊 Monthly Report')
+    ),
+    tab==='history'&&React.createElement('div',null,
+      React.createElement('div',{className:'section-header'},
+        React.createElement('div',{className:'section-title'},'Attendance History'),
+        React.createElement('div',{style:{display:'flex',gap:'10px'}},
+          React.createElement('button',{className:'btn btn-ghost btn-sm'},'📥 Export CSV'),
+          React.createElement('button',{className:'btn btn-ghost btn-sm'},'📄 Export PDF')
+        )
+      ),
+      React.createElement('div',{className:'table-wrap'},
+        React.createElement('table',null,
+          React.createElement('thead',null,React.createElement('tr',null,
+            isAdmin&&React.createElement('th',null,'Employee'),
+            React.createElement('th',null,'Date'),React.createElement('th',null,'Day'),React.createElement('th',null,'Check In'),React.createElement('th',null,'Check Out'),React.createElement('th',null,'Hours'),React.createElement('th',null,'Status')
+          )),
+          React.createElement('tbody',null,data.slice(0,12).map((a,i)=>{
+            const emp=USERS.find(u=>u.id===a.empId);
+            const d=new Date(a.date);
+            return React.createElement('tr',{key:i},
+              isAdmin&&React.createElement('td',null,React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},React.createElement(Avatar,{name:emp?.name||'?',size:'sm'}),React.createElement('span',{className:'td-main'},emp?.name||a.empId))),
+              React.createElement('td',{className:'td-main'},a.date),
+              React.createElement('td',null,d.toLocaleDateString('en-US',{weekday:'short'})),
+              React.createElement('td',null,a.checkIn||'—'),
+              React.createElement('td',null,a.checkOut||'—'),
+              React.createElement('td',null,a.hours?`${a.hours}h`:'—'),
+              React.createElement('td',null,React.createElement(Badge,{status:a.status}))
+            );
+          }))
+        )
+      )
+    ),
+    tab==='map'&&React.createElement('div',null,
+      React.createElement('div',{className:'card',style:{marginBottom:'16px'}},
+        React.createElement('div',{className:'card-title'},'GPS Check-in Locations'),
+        React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:'16px'}},
+          data.filter(a=>a.lat).slice(0,4).map((a,i)=>{
+            const emp=USERS.find(u=>u.id===a.empId);
+            return React.createElement('div',{key:i,style:{background:'var(--surface2)',borderRadius:'10px',padding:'14px'}},
+              React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'10px'}},
+                React.createElement(Avatar,{name:emp?.name||'?',size:'sm'}),
+                React.createElement('div',null,React.createElement('div',{style:{fontWeight:600,fontSize:'13px'}},emp?.name),React.createElement('div',{style:{fontSize:'11px',color:'var(--text2)'}},a.date,' · ',a.checkIn))
+              ),
+              React.createElement('div',{className:'map-placeholder'},
+                React.createElement('div',{className:'map-grid-bg'}),
+                React.createElement('div',{className:'map-dot'}),
+                React.createElement('div',{className:'map-text',style:{textAlign:'center'}},
+                  React.createElement('div',{style:{fontFamily:'DM Mono',fontSize:'12px',color:'var(--accent)'}},`${a.lat?.toFixed(4)}, ${a.lng?.toFixed(4)}`),
+                  React.createElement('div',{style:{fontSize:'11px',marginTop:'4px'}},emp?.location||'Office Location')
+                )
+              )
+            );
+          })
+        )
+      )
+    ),
+    tab==='report'&&React.createElement('div',null,
+      React.createElement('div',{className:'grid grid-4',style:{marginBottom:'20px'}},
+        [{label:'Working Days',val:'22',icon:'📅'},{label:'Present Days',val:'19',icon:'✅'},{label:'Absent Days',val:'2',icon:'❌'},{label:'Avg Hours',val:'9.2h',icon:'⏱'}].map((s,i)=>
+          React.createElement('div',{key:i,className:'card',style:{textAlign:'center'}},
+            React.createElement('div',{style:{fontSize:'28px',marginBottom:'6px'}},s.icon),
+            React.createElement('div',{style:{fontSize:'24px',fontWeight:700}},s.val),
+            React.createElement('div',{style:{fontSize:'12px',color:'var(--text2)',marginTop:'4px'}},s.label)
+          )
+        )
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'March 2026 - Daily Breakdown'),
+        React.createElement('div',{style:{display:'flex',flexWrap:'wrap',gap:'6px'}},
+          Array.from({length:31},(_,i)=>{
+            const d=i+1;
+            const status=d>22?'future':d===22||d===18||d===17?'present':d===21||d===20?'present':d===19?'absent':d===15||d===16?'weekend':d===8||d===9?'weekend':d===1||d===2?'weekend':'present';
+            const colors={present:'var(--green)',absent:'var(--red)',weekend:'var(--surface3)',future:'var(--surface2)',late:'var(--yellow)'};
+            return React.createElement('div',{key:d,style:{width:'36px',height:'36px',borderRadius:'8px',background:colors[status]||'var(--surface2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'11px',fontWeight:600,color:status==='weekend'||status==='future'?'var(--text3)':'#fff'}},d);
+          })
+        ),
+        React.createElement('div',{style:{display:'flex',gap:'16px',marginTop:'14px',flexWrap:'wrap'}},
+          [{c:'var(--green)',l:'Present'},{c:'var(--red)',l:'Absent'},{c:'var(--yellow)',l:'Late'},{c:'var(--surface3)',l:'Weekend'}].map(({c,l})=>
+            React.createElement('div',{key:l,style:{display:'flex',alignItems:'center',gap:'6px',fontSize:'12px',color:'var(--text2)'}},
+              React.createElement('div',{style:{width:'10px',height:'10px',borderRadius:'3px',background:c}}),l
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
+// ─── LEAVE MANAGEMENT ─────────────────────────────────────────────────────────
+function LeavePage({user}){
+  const isAdmin=user.role==='admin';
+  const[leaves,setLeaves]=useState(LEAVES);
+  const[modal,setModal]=useState(false);
+  const[form,setForm]=useState({type:'Casual',from:'',to:'',reason:''});
+
+  function applyLeave(){
+    const days=form.from&&form.to?Math.ceil((new Date(form.to)-new Date(form.from))/86400000)+1:1;
+    setLeaves(l=>[...l,{id:`L${Date.now()}`,empId:user.id,empName:user.name,type:form.type,from:form.from,to:form.to,days,reason:form.reason,status:'pending',applied:new Date().toISOString().split('T')[0]}]);
+    setModal(false);setForm({type:'Casual',from:'',to:'',reason:''});
+  }
+  function updateLeave(id,status){setLeaves(l=>l.map(lv=>lv.id===id?{...lv,status}:lv));}
+
+  const myLeaves=isAdmin?leaves:leaves.filter(l=>l.empId===user.id);
+  const leaveBalance=[{type:'Casual',icon:'☀️',total:12,used:2},{type:'Sick',icon:'🤒',total:10,used:1},{type:'Paid',icon:'💼',total:20,used:5}];
+
+  return React.createElement('div',{className:'fade-in'},
+    !isAdmin&&React.createElement('div',{className:'leave-type-grid'},
+      leaveBalance.map(lb=>React.createElement('div',{key:lb.type,className:'leave-type-card'},
+        React.createElement('div',{style:{fontSize:'24px',marginBottom:'8px'}},lb.icon),
+        React.createElement('div',{className:'leave-count'},lb.total-lb.used),
+        React.createElement('div',{className:'leave-label'},lb.type,' Leave Remaining'),
+        React.createElement('div',{className:'progress-bar',style:{marginTop:'8px'}},React.createElement('div',{className:'progress-fill',style:{width:`${(lb.used/lb.total)*100}%`}}))
+      ))
+    ),
+    React.createElement('div',{className:'section-header'},
+      React.createElement('div',{className:'section-title'},isAdmin?'All Leave Requests':'My Leave History'),
+      !isAdmin&&React.createElement('button',{className:'btn btn-primary btn-sm',onClick:()=>setModal(true)},'+ Apply for Leave')
+    ),
+    React.createElement('div',{className:'table-wrap'},
+      React.createElement('table',null,
+        React.createElement('thead',null,React.createElement('tr',null,
+          isAdmin&&React.createElement('th',null,'Employee'),
+          React.createElement('th',null,'Type'),React.createElement('th',null,'From'),React.createElement('th',null,'To'),React.createElement('th',null,'Days'),React.createElement('th',null,'Reason'),React.createElement('th',null,'Status'),
+          isAdmin&&React.createElement('th',null,'Actions')
+        )),
+        React.createElement('tbody',null,myLeaves.map(l=>React.createElement('tr',{key:l.id},
+          isAdmin&&React.createElement('td',null,React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},React.createElement(Avatar,{name:l.empName,size:'sm'}),React.createElement('span',{className:'td-main'},l.empName))),
+          React.createElement('td',null,React.createElement('span',{className:`badge ${l.type==='Sick'?'badge-red':l.type==='Paid'?'badge-green':'badge-blue'}`},l.type)),
+          React.createElement('td',null,l.from),
+          React.createElement('td',null,l.to),
+          React.createElement('td',null,l.days,' day',l.days>1?'s':''),
+          React.createElement('td',{style:{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},l.reason),
+          React.createElement('td',null,React.createElement(Badge,{status:l.status})),
+          isAdmin&&l.status==='pending'&&React.createElement('td',null,
+            React.createElement('div',{style:{display:'flex',gap:'6px'}},
+              React.createElement('button',{className:'btn btn-success btn-sm',onClick:()=>updateLeave(l.id,'approved')},'✓ Approve'),
+              React.createElement('button',{className:'btn btn-danger btn-sm',onClick:()=>updateLeave(l.id,'rejected')},'✗ Reject')
+            )
+          ),
+          isAdmin&&l.status!=='pending'&&React.createElement('td',null,React.createElement(Badge,{status:l.status}))
+        )))
+      )
+    ),
+    modal&&React.createElement(Modal,{title:'Apply for Leave',sub:'Submit a new leave application',onClose:()=>setModal(false)},
+      React.createElement('div',null,
+        React.createElement('div',{className:'form-group'},
+          React.createElement('label',{className:'form-label'},'Leave Type'),
+          React.createElement('select',{className:'form-select',value:form.type,onChange:e=>setForm(f=>({...f,type:e.target.value}))},
+            ['Casual','Sick','Paid'].map(t=>React.createElement('option',{key:t,value:t},t,' Leave'))
+          )
+        ),
+        React.createElement('div',{className:'form-row'},
+          React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'From Date'),React.createElement('input',{type:'date',className:'form-input',value:form.from,onChange:e=>setForm(f=>({...f,from:e.target.value}))})),
+          React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'To Date'),React.createElement('input',{type:'date',className:'form-input',value:form.to,onChange:e=>setForm(f=>({...f,to:e.target.value}))}))
+        ),
+        React.createElement('div',{className:'form-group'},
+          React.createElement('label',{className:'form-label'},'Reason'),
+          React.createElement('textarea',{className:'form-textarea',placeholder:'Briefly describe the reason for your leave...',value:form.reason,onChange:e=>setForm(f=>({...f,reason:e.target.value}))})
+        ),
+        React.createElement('div',{className:'modal-actions'},
+          React.createElement('button',{className:'btn btn-ghost',onClick:()=>setModal(false)},'Cancel'),
+          React.createElement('button',{className:'btn btn-primary',onClick:applyLeave},'Submit Application')
+        )
+      )
+    )
+  );
+}
+
+// ─── EMPLOYEES (Admin) ─────────────────────────────────────────────────────────
+function EmployeesPage(){
+  const[employees,setEmployees]=useState(USERS.filter(u=>u.role!=='admin'));
+  const[modal,setModal]=useState(null);
+  const[form,setForm]=useState({name:'',email:'',dept:'Engineering',position:'',phone:'',location:'New Delhi HQ'});
+  const[search,setSearch]=useState('');
+
+  const filtered=employees.filter(e=>e.name.toLowerCase().includes(search.toLowerCase())||e.dept.toLowerCase().includes(search.toLowerCase()));
+
+  function save(){
+    if(modal==='add'){
+      setEmployees(es=>[...es,{...form,id:`EMP00${es.length+6}`,role:'employee',join:new Date().toISOString().split('T')[0],avatar:form.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2),password:'emp123'}]);
+    }
+    setModal(null);setForm({name:'',email:'',dept:'Engineering',position:'',phone:'',location:'New Delhi HQ'});
+  }
+
+  return React.createElement('div',{className:'fade-in'},
+    React.createElement('div',{className:'section-header'},
+      React.createElement('div',null,
+        React.createElement('div',{className:'section-title'},'Employee Directory'),
+        React.createElement('div',{style:{fontSize:'13px',color:'var(--text2)',marginTop:'2px'}},filtered.length,' employees')
+      ),
+      React.createElement('div',{style:{display:'flex',gap:'10px',alignItems:'center'}},
+        React.createElement('input',{className:'form-input',style:{width:'220px'},placeholder:'🔍 Search employees...',value:search,onChange:e=>setSearch(e.target.value)}),
+        React.createElement('button',{className:'btn btn-primary btn-sm',onClick:()=>setModal('add')},'+ Add Employee')
+      )
+    ),
+    React.createElement('div',{className:'grid grid-3',style:{marginBottom:'20px'}},
+      filtered.map(emp=>React.createElement('div',{key:emp.id,className:'card',style:{cursor:'pointer',transition:'.2s'},onMouseEnter:e=>e.currentTarget.style.borderColor='var(--border2)',onMouseLeave:e=>e.currentTarget.style.borderColor='var(--border)'},
+        React.createElement('div',{style:{display:'flex',alignItems:'flex-start',gap:'12px',marginBottom:'12px'}},
+          React.createElement(Avatar,{name:emp.name,size:'md'}),
+          React.createElement('div',{style:{flex:1}},
+            React.createElement('div',{style:{fontWeight:700,fontSize:'14px'}},emp.name),
+            React.createElement('div',{style:{fontSize:'12px',color:'var(--text2)'}},emp.position),
+            React.createElement('div',{style:{fontSize:'11px',marginTop:'4px'}},React.createElement('span',{style:{background:`${COLORS[emp.dept]||'var(--accent)'}18`,color:COLORS[emp.dept]||'var(--accent)',padding:'2px 8px',borderRadius:'10px',fontSize:'11px',fontWeight:600}},emp.dept))
+          ),
+          React.createElement(Badge,{status:'active'})
+        ),
+        React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'12px'}},
+          [{l:'Employee ID',v:emp.id},{l:'Join Date',v:emp.join},{l:'Phone',v:emp.phone},{l:'Location',v:emp.location}].map(({l,v})=>
+            React.createElement('div',{key:l},React.createElement('div',{style:{fontSize:'10px',color:'var(--text3)',textTransform:'uppercase',letterSpacing:'.6px'}},l),React.createElement('div',{style:{fontSize:'12px',marginTop:'2px'}},v))
+          )
+        ),
+        React.createElement('div',{style:{display:'flex',gap:'8px'}},
+          React.createElement('button',{className:'btn btn-ghost btn-sm',style:{flex:1}},'✏️ Edit'),
+          React.createElement('button',{className:'btn btn-danger btn-sm',onClick:()=>setEmployees(es=>es.filter(e=>e.id!==emp.id))},'🗑')
+        )
+      ))
+    ),
+    modal&&React.createElement(Modal,{title:'Add New Employee',sub:'Fill in the employee details below',onClose:()=>setModal(null)},
+      React.createElement('div',null,
+        React.createElement('div',{className:'form-row'},
+          React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Full Name'),React.createElement('input',{className:'form-input',placeholder:'e.g. Riya Sharma',value:form.name,onChange:e=>setForm(f=>({...f,name:e.target.value}))})),
+          React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Email'),React.createElement('input',{className:'form-input',placeholder:'email@company.com',value:form.email,onChange:e=>setForm(f=>({...f,email:e.target.value}))}))
+        ),
+        React.createElement('div',{className:'form-row'},
+          React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Department'),React.createElement('select',{className:'form-select',value:form.dept,onChange:e=>setForm(f=>({...f,dept:e.target.value}))},['Engineering','Design','Marketing','Finance','Management','vcm','intake'].map(d=>React.createElement('option',{key:d,value:d},d)))),
+          React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Position'),React.createElement('input',{className:'form-input',placeholder:'e.g. Frontend Developer',value:form.position,onChange:e=>setForm(f=>({...f,position:e.target.value}))}))
+        ),
+        React.createElement('div',{className:'form-row'},
+          React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Phone'),React.createElement('input',{className:'form-input',placeholder:'+91 9XXXXXXXXX',value:form.phone,onChange:e=>setForm(f=>({...f,phone:e.target.value}))})),
+          React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Location'),React.createElement('select',{className:'form-select',value:form.location,onChange:e=>setForm(f=>({...f,location:e.target.value}))},['New Delhi ','Mumbai Office','USA Office'].map(l=>React.createElement('option',{key:l,value:l},l))))
+        ),
+        React.createElement('div',{className:'modal-actions'},
+          React.createElement('button',{className:'btn btn-ghost',onClick:()=>setModal(null)},'Cancel'),
+          React.createElement('button',{className:'btn btn-primary',onClick:save},'Add Employee')
+        )
+      )
+    )
+  );
+}
+
+// ─── PROFILE ────────────────────────────────────────────────────────────────
+function ProfilePage({user}){
+  const[edit,setEdit]=useState(false);
+  const[form,setForm]=useState({name:user.name,email:user.email,phone:user.phone,dept:user.dept,position:user.position,location:user.location});
+  const[tab,setTab]=useState('info');
+  const[passForm,setPassForm]=useState({current:'',new1:'',new2:''});
+  const[passSaved,setPassSaved]=useState(false);
+
+  return React.createElement('div',{className:'fade-in'},
+    React.createElement('div',{className:'profile-hero',style:{marginBottom:'20px'}},
+      React.createElement('div',{style:{position:'relative'}},
+        React.createElement(Avatar,{name:user.name,size:'xl'}),
+        React.createElement('button',{className:'upload-btn'},'📷')
+      ),
+      React.createElement('div',null,
+        React.createElement('div',{style:{fontSize:'22px',fontWeight:700,marginBottom:'4px'}},user.name),
+        React.createElement('div',{style:{fontSize:'14px',color:'var(--text2)',marginBottom:'8px'}},user.position,' · ',user.dept),
+        React.createElement('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},
+          React.createElement('div',{style:{fontSize:'12px',color:'var(--text2)'}},'🏢 ',user.location),
+          React.createElement('div',{style:{fontSize:'12px',color:'var(--text2)'}},'📅 Joined ',user.join),
+          React.createElement('div',{style:{fontSize:'12px',color:'var(--text2)'}},'🪪 ',user.id)
+        )
+      ),
+      React.createElement('div',{style:{marginLeft:'auto'}},React.createElement(Badge,{status:'active'}))
+    ),
+    React.createElement('div',{className:'tabs'},
+      React.createElement('div',{className:`tab${tab==='info'?' active':''}`,onClick:()=>setTab('info')},'👤 Personal Info'),
+      React.createElement('div',{className:`tab${tab==='password'?' active':''}`,onClick:()=>setTab('password')},'🔑 Change Password')
+    ),
+    tab==='info'&&React.createElement('div',{className:'card'},
+      React.createElement('div',{className:'card-title'},'Personal Information',
+        React.createElement('button',{className:`btn ${edit?'btn-primary':'btn-ghost'} btn-sm`,onClick:()=>setEdit(!edit)},edit?'💾 Save Changes':'✏️ Edit Profile')
+      ),
+      React.createElement('div',{className:'form-row'},
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Full Name'),React.createElement('input',{className:'form-input',value:form.name,disabled:!edit,onChange:e=>setForm(f=>({...f,name:e.target.value}))})),
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Email'),React.createElement('input',{className:'form-input',value:form.email,disabled:!edit,onChange:e=>setForm(f=>({...f,email:e.target.value}))}))
+      ),
+      React.createElement('div',{className:'form-row'},
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Phone'),React.createElement('input',{className:'form-input',value:form.phone,disabled:!edit,onChange:e=>setForm(f=>({...f,phone:e.target.value}))})),
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Department'),React.createElement('input',{className:'form-input',value:form.dept,disabled:!edit,onChange:e=>setForm(f=>({...f,dept:e.target.value}))}))
+      ),
+      React.createElement('div',{className:'form-row'},
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Position'),React.createElement('input',{className:'form-input',value:form.position,disabled:!edit,onChange:e=>setForm(f=>({...f,position:e.target.value}))})),
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Work Location'),React.createElement('input',{className:'form-input',value:form.location,disabled:!edit,onChange:e=>setForm(f=>({...f,location:e.target.value}))}))
+      )
+    ),
+    tab==='password'&&React.createElement('div',{className:'card',style:{maxWidth:'480px'}},
+      React.createElement('div',{className:'card-title'},'Change Password'),
+      passSaved&&React.createElement('div',{className:'alert alert-success'},'✓ Password updated successfully!'),
+      React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Current Password'),React.createElement('input',{type:'password',className:'form-input',placeholder:'••••••••',value:passForm.current,onChange:e=>setPassForm(f=>({...f,current:e.target.value}))})),
+      React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'New Password'),React.createElement('input',{type:'password',className:'form-input',placeholder:'Min 8 characters',value:passForm.new1,onChange:e=>setPassForm(f=>({...f,new1:e.target.value}))})),
+      React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Confirm New Password'),React.createElement('input',{type:'password',className:'form-input',placeholder:'Repeat new password',value:passForm.new2,onChange:e=>setPassForm(f=>({...f,new2:e.target.value}))})),
+      React.createElement('button',{className:'btn btn-primary',onClick:()=>setPassSaved(true)},'Update Password')
+    )
+  );
+}
+
+// ─── REPORTS ──────────────────────────────────────────────────────────────────
+function ReportsPage(){
+  const chartRef=useRef();
+  const barRef=useRef();
+  useEffect(()=>{
+    const ctx=chartRef.current?.getContext('2d');
+    if(!ctx)return;
+    const c=new Chart(ctx,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{label:'Attendance %',data:[92,89,94,91,87,93,95,90,92,88,91,94],fill:true,backgroundColor:'rgba(79,110,247,.06)',borderColor:'#4f6ef7',borderWidth:2,tension:.4,pointBackgroundColor:'#4f6ef7',pointRadius:3},{label:'On Time %',data:[85,82,88,84,80,86,89,83,85,81,84,87],fill:true,backgroundColor:'rgba(34,211,160,.06)',borderColor:'#22d3a0',borderWidth:2,tension:.4,pointBackgroundColor:'#22d3a0',pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#9499b8'}}},scales:{x:{ticks:{color:'#5a5f7a'},grid:{color:'rgba(42,45,62,.4)'}},y:{ticks:{color:'#5a5f7a'},grid:{color:'rgba(42,45,62,.4)'},min:70,max:100}}}});
+    const ctx2=barRef.current?.getContext('2d');
+    if(!ctx2)return;
+    const c2=new Chart(ctx2,{type:'bar',data:{labels:USERS.filter(u=>u.role!=='admin').map(u=>u.name.split(' ')[0]),datasets:[{label:'Avg Hours/Day',data:[9.2,8.8,8.5,9.1,7.9],backgroundColor:['#4f6ef7','#7c5ef7','#f7a74f','#22d3a0','#f75a5a'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a5f7a'},grid:{color:'rgba(42,45,62,.4)'}},y:{ticks:{color:'#5a5f7a'},grid:{color:'rgba(42,45,62,.4)'},min:0,max:12}}}});
+    return()=>{c.destroy();c2.destroy()};
+  },[]);
+
+  const topPerformers=USERS.filter(u=>u.role!=='admin').map(u=>({...u,score:Math.floor(75+Math.random()*25),att:'94%',hrs:'9.2'})).sort((a,b)=>b.score-a.score);
+
+  return React.createElement('div',{className:'fade-in'},
+    React.createElement('div',{className:'grid grid-4',style:{marginBottom:'20px'}},
+      [{l:'Avg Attendance',v:'91%',icon:'📊',c:'var(--accent)'},{l:'Avg Working Hrs',v:'8.9h',icon:'⏱',c:'var(--green)'},{l:'On-Time Rate',v:'87%',icon:'✅',c:'var(--accent2)'},{l:'Leave Rate',v:'4.2%',icon:'🌿',c:'var(--yellow)'}].map((s,i)=>
+        React.createElement('div',{key:i,className:'stat-card',style:{['--accent-c']:s.c}},
+          React.createElement('div',{className:'stat-icon',style:{background:`${s.c}18`,fontSize:'20px'}},s.icon),
+          React.createElement('div',{className:'stat-val'},s.v),
+          React.createElement('div',{className:'stat-label'},s.l)
+        )
+      )
+    ),
+    React.createElement('div',{className:'grid grid-2',style:{marginBottom:'20px'}},
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'Annual Attendance Trend'),
+        React.createElement('div',{className:'chart-wrap',style:{height:'220px'}},React.createElement('canvas',{ref:chartRef}))
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'Avg Daily Hours by Employee'),
+        React.createElement('div',{className:'chart-wrap',style:{height:'220px'}},React.createElement('canvas',{ref:barRef}))
+      )
+    ),
+    React.createElement('div',{className:'card'},
+      React.createElement('div',{className:'card-title'},'Employee Performance Overview'),
+      React.createElement('div',{className:'table-wrap'},
+        React.createElement('table',null,
+          React.createElement('thead',null,React.createElement('tr',null,React.createElement('th',null,'Employee'),React.createElement('th',null,'Dept'),React.createElement('th',null,'Attendance'),React.createElement('th',null,'Avg Hrs/Day'),React.createElement('th',null,'Performance'),React.createElement('th',null,'Score'))),
+          React.createElement('tbody',null,topPerformers.map((e,i)=>React.createElement('tr',{key:e.id},
+            React.createElement('td',null,React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},React.createElement('span',{style:{color:'var(--text3)',fontSize:'12px',width:'16px'}},`#${i+1}`),React.createElement(Avatar,{name:e.name,size:'sm'}),React.createElement('span',{className:'td-main'},e.name))),
+            React.createElement('td',null,React.createElement('span',{style:{color:COLORS[e.dept]||'var(--accent)',fontSize:'12px',fontWeight:600}},e.dept)),
+            React.createElement('td',null,e.att),
+            React.createElement('td',null,e.hrs,'h'),
+            React.createElement('td',null,React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},React.createElement('div',{className:'progress-bar',style:{flex:1}},React.createElement('div',{className:'progress-fill',style:{width:`${e.score}%`,background:e.score>85?'var(--green)':e.score>70?'var(--yellow)':'var(--red)'}})),React.createElement('span',{style:{fontSize:'12px',color:'var(--text2)'}},e.score,'%'))),
+            React.createElement('td',null,React.createElement('span',{className:`badge ${e.score>85?'badge-green':e.score>70?'badge-yellow':'badge-red'}`},e.score>85?'⭐ Excellent':e.score>70?'👍 Good':'⚠ Needs Review'))
+          )))
+        )
+      )
+    )
+  );
+}
+
+// ─── ANNOUNCEMENTS ────────────────────────────────────────────────────────────
+function AnnouncementsPage({user}){
+  const[announcements,setAnnouncements]=useState(ANNOUNCEMENTS);
+  const[modal,setModal]=useState(false);
+  const[form,setForm]=useState({title:'',body:'',priority:'low'});
+  const isAdmin=user.role==='admin';
+
+  function post(){
+    setAnnouncements(a=>[{id:`A${Date.now()}`,title:form.title,body:form.body,date:new Date().toISOString().split('T')[0],from:user.name,priority:form.priority},...a]);
+    setModal(false);setForm({title:'',body:'',priority:'low'});
+  }
+
+  const pColors={high:'var(--red)',medium:'var(--yellow)',low:'var(--green)'};
+
+  return React.createElement('div',{className:'fade-in'},
+    React.createElement('div',{className:'section-header'},
+      React.createElement('div',{className:'section-title'},'Announcements'),
+      isAdmin&&React.createElement('button',{className:'btn btn-primary btn-sm',onClick:()=>setModal(true)},'📢 Post Announcement')
+    ),
+    announcements.map(a=>React.createElement('div',{key:a.id,className:'card',style:{marginBottom:'14px',borderLeft:`3px solid ${pColors[a.priority]}`}},
+      React.createElement('div',{style:{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px'}},
+        React.createElement('div',{style:{flex:1}},
+          React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'6px'}},
+            React.createElement('div',{style:{fontSize:'15px',fontWeight:700}},a.title),
+            React.createElement('span',{className:`badge ${a.priority==='high'?'badge-red':a.priority==='medium'?'badge-yellow':'badge-green'}`},a.priority)
+          ),
+          React.createElement('div',{style:{fontSize:'13.5px',color:'var(--text2)',lineHeight:'1.6',marginBottom:'10px'}},a.body),
+          React.createElement('div',{style:{fontSize:'12px',color:'var(--text3)'}},'📅 ',a.date,' · From: ',a.from)
+        )
+      )
+    )),
+    modal&&React.createElement(Modal,{title:'Post Announcement',sub:'This will be visible to all employees',onClose:()=>setModal(false)},
+      React.createElement('div',null,
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Title'),React.createElement('input',{className:'form-input',placeholder:'Announcement title',value:form.title,onChange:e=>setForm(f=>({...f,title:e.target.value}))})),
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Message'),React.createElement('textarea',{className:'form-textarea',placeholder:'Write your announcement here...',value:form.body,onChange:e=>setForm(f=>({...f,body:e.target.value}))})),
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'Priority'),React.createElement('select',{className:'form-select',value:form.priority,onChange:e=>setForm(f=>({...f,priority:e.target.value}))},['low','medium','high'].map(p=>React.createElement('option',{key:p,value:p},p.charAt(0).toUpperCase()+p.slice(1))))),
+        React.createElement('div',{className:'modal-actions'},
+          React.createElement('button',{className:'btn btn-ghost',onClick:()=>setModal(false)},'Cancel'),
+          React.createElement('button',{className:'btn btn-primary',onClick:post},'📢 Post')
+        )
+      )
+    )
+  );
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────────────
+function SettingsPage(){
+  const[notif,setNotif]=useState({email:true,push:true,sms:false});
+  const[saved,setSaved]=useState(false);
+  return React.createElement('div',{className:'fade-in'},
+    saved&&React.createElement('div',{className:'alert alert-success',style:{marginBottom:'16px'}},'✓ Settings saved successfully!'),
+    React.createElement('div',{className:'grid grid-2'},
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'Notification Preferences'),
+        [['email','📧 Email Notifications'],['push','🔔 Push Notifications'],['sms','📱 SMS Alerts']].map(([k,l])=>
+          React.createElement('div',{key:k,style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 0',borderBottom:'1px solid var(--border)'}},
+            React.createElement('span',{style:{fontSize:'13.5px'}},l),
+            React.createElement('div',{style:{width:'44px',height:'24px',borderRadius:'12px',background:notif[k]?'var(--accent)':'var(--surface3)',cursor:'pointer',position:'relative',transition:'.2s'},onClick:()=>setNotif(n=>({...n,[k]:!n[k]}))},
+              React.createElement('div',{style:{position:'absolute',top:'3px',left:notif[k]?'23px':'3px',width:'18px',height:'18px',borderRadius:'50%',background:'#fff',transition:'.2s'}})
+            )
+          )
+        )
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-title'},'Office Location Settings'),
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'HQ Latitude'),React.createElement('input',{className:'form-input',defaultValue:'28.6139'})),
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'HQ Longitude'),React.createElement('input',{className:'form-input',defaultValue:'77.2090'})),
+        React.createElement('div',{className:'form-group'},React.createElement('label',{className:'form-label'},'GPS Radius (meters)'),React.createElement('input',{className:'form-input',defaultValue:'200'})),
+        React.createElement('div',{className:'alert alert-info',style:{marginTop:'8px'}},'📍 Employees must be within the set radius to check in.')
+      )
+    ),
+    React.createElement('div',{style:{marginTop:'16px'}},React.createElement('button',{className:'btn btn-primary',onClick:()=>setSaved(true)},'💾 Save Settings'))
+  );
+}
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
+const PAGE_TITLES={dashboard:'Dashboard',employees:'Employee Directory',attendance:'Attendance',leaves:'Leave Management',profile:'My Profile',reports:'Reports & Analytics',announcements:'Announcements',settings:'Settings'};
+
+function App(){
+  const[user,setUser]=useState(null);
+  const[page,setPage]=useState('dashboard');
+
+  if(!user)return React.createElement(AuthPage,{onLogin:u=>{setUser(u);setPage('dashboard')}});
+
+  const pages={
+    dashboard:user.role==='admin'?React.createElement(AdminDashboard,{user}):React.createElement(EmpDashboard,{user}),
+    employees:React.createElement(EmployeesPage,{user}),
+    attendance:React.createElement(AttendancePage,{user}),
+    leaves:React.createElement(LeavePage,{user}),
+    profile:React.createElement(ProfilePage,{user}),
+    reports:React.createElement(ReportsPage,{user}),
+    announcements:React.createElement(AnnouncementsPage,{user}),
+    settings:React.createElement(SettingsPage,{user}),
+  };
+
+  return React.createElement('div',{className:'layout'},
+    React.createElement(Sidebar,{active:page,setActive:setPage,user,onLogout:()=>setUser(null)}),
+    React.createElement('div',{className:'main'},
+      React.createElement(Topbar,{title:PAGE_TITLES[page]||'Dashboard',user}),
+      React.createElement('div',{className:'content'},pages[page]||pages.dashboard)
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
